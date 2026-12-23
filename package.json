@@ -1,0 +1,10 @@
+{
+  "name": "lt-project-progress-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A simple sample project progress tracker for CI/CD practice",
+  "scripts": {
+    "test": "node --test"
+  }
+}

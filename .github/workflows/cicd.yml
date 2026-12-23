@@ -1,0 +1,105 @@
+
+name: L&T Project Tracker - CI CD Pipeline
+
+on:
+  push:
+    branches:
+      - feature/**
+      - dev
+      - test
+      - production
+
+  pull_request:
+    branches:
+      - dev
+      - test
+      - production
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  # JOB 1: CONTINUOUS INTEGRATION
+  ci:
+    name: CI - Application Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Check application files
+        run: |
+          test -f index.html
+          test -f styles.css
+          test -f app.js
+          test -f package.json
+
+      - name: Check JavaScript syntax
+        run: node --check app.js
+
+  # JOB 2: VERIFICATION
+  verification:
+    name: Verification - Automated Tests
+    runs-on: ubuntu-latest
+    needs: ci
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run automated tests
+        run: npm test
+
+  # JOB 3: CONTINUOUS DEPLOYMENT
+  cd:
+    name: CD - Production Deployment
+    runs-on: ubuntu-latest
+
+    needs:
+      - ci
+      - verification
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/production'
+
+    environment:
+      name: production
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload application
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
